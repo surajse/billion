@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Account &amp; Billing — AI Traffic Gravity</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav container">
+    <a class="brand" href="/">
+      <span class="brand-dot"></span>
+      <span>aitrafficgravity<span class="muted">.com</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Scanner</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/account.html">Account</a>
+      <a href="/#pricing">Pricing</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:32px 0 20px; text-align:left;">
+      <h1>Account &amp; <span class="gradient-text">Billing</span></h1>
+      <p class="subtitle" style="margin:0;">
+        Manage your Open-Core plan, register a site for isolated dark-AI tracking, and copy your custom <code>gravity-track.js</code> snippet.
+      </p>
+    </section>
+
+    <div class="result-grid">
+      <div class="card">
+        <h3>Current Plan</h3>
+        <div class="price" id="plan-name" style="font-size:1.8rem;">Open Source (Free)</div>
+        <p class="muted small">Default monthly allowance: <strong>100 credits/mo</strong> (Pro: 500, Agency: 2,000).</p>
+        <div class="btn-row" style="margin-top:14px;">
+          <button type="button" class="btn btn-sm btn-primary checkout-btn" data-plan="pro">Upgrade to Pro ($29/mo)</button>
+          <button type="button" class="btn btn-sm btn-ghost checkout-btn" data-plan="agency">Agency ($149/mo)</button>
+        </div>
+        <div id="account-msg" class="status-msg hidden" role="status"></div>
+      </div>
+
+      <div class="card">
+        <h3>Register Site &amp; Generate <code>site_key</code></h3>
+        <p class="muted small">Each registered domain receives an isolated 24-character key for <code>/api/dashboard?siteKey=</code>.</p>
+        <form id="site-form" class="scan-bar" style="margin:12px 0 0; max-width:100%;">
+          <input id="site-host" type="text" placeholder="yourdomain.com" aria-label="Domain name" required />
+          <button type="submit" class="btn btn-sm btn-primary">Generate Key</button>
+        </form>
+        <div id="site-result" class="status-msg hidden" role="status"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="card-head">
+        <div>
+          <h3>Your Attribution Snippet</h3>
+          <p class="muted small">Embed before <code>&lt;/head&gt;</code> on your site. Register a domain above to populate your unique <code>site_key</code>.</p>
+        </div>
+        <button id="copy-custom-snippet" type="button" class="btn btn-sm btn-ghost">Copy Snippet</button>
+      </div>
+      <pre id="custom-snippet" class="code-box">&lt;script defer src="https://aitrafficgravity.com/gravity-track.js" data-endpoint="/api/collect" data-site-key="default"&gt;&lt;/script&gt;</pre>
+    </div>
+  </main>
+
+  <footer class="footer container">
+    <p class="muted small">Payments, global VAT/sales tax, and license keys handled by Dodo Payments (MoR).</p>
+  </footer>
+
+  <script>
+    const accountMsg = document.getElementById('account-msg');
+    const siteResult = document.getElementById('site-result');
+    const snippetEl = document.getElementById('custom-snippet');
+
+    function showMsg(el, text, isError = false) {
+      el.textContent = text;
+      el.classList.remove('hidden', 'error');
+      if (isError) el.classList.add('error');
+    }
+
+    document.querySelectorAll('.checkout-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const plan = btn.getAttribute('data-plan');
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan })
+          });
+          const data = await res.json();
+          if (data.checkoutUrl) {
+            window.location.href = data.checkoutUrl;
+            return;
+          }
+          showMsg(accountMsg, data.message || data.error || 'Dodo checkout preview active.');
+        } catch (err) {
+          showMsg(accountMsg, err.message || 'Checkout request failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    document.getElementById('site-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hostname = document.getElementById('site-host').value.trim();
+      if (!hostname) return;
+      try {
+        const res = await fetch('/api/sites', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hostname })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not register site.');
+        snippetEl.textContent = `<script defer src="https://aitrafficgravity.com/gravity-track.js" data-endpoint="/api/collect" data-site-key="${data.siteKey}"><\/script>`;
+        showMsg(siteResult, `Issued site_key for ${data.hostname}: ${data.siteKey}`);
+      } catch (err) {
+        showMsg(siteResult, err.message || 'Registration failed.', true);
+      }
+    });
+
+    document.getElementById('copy-custom-snippet').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(snippetEl.textContent);
+      showMsg(siteResult, 'Copied custom snippet to clipboard.');
+    });
+  </script>
+</body>
+</html>

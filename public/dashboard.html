@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — AI Traffic Gravity</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav container">
+    <a class="brand" href="/">
+      <span class="brand-dot"></span>
+      <span>aitrafficgravity<span class="muted">.com</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">Scanner</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/account.html">Account</a>
+      <a href="/#pricing">Pricing</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:32px 0 20px; text-align:left;">
+      <div class="card-head" style="margin-bottom:0;">
+        <div>
+          <h1>AI Traffic &amp; Attribution <span class="gradient-text">Dashboard</span></h1>
+          <p class="subtitle" style="margin:0;">
+            Live summary of explicit AI referrals, likely dark-AI visits from <code>gravity-track.js</code>, and recent Gravity scans.
+          </p>
+        </div>
+        <div class="btn-row" style="align-items:center;">
+          <select id="range-filter" aria-label="Date range filter" style="background:var(--surface);color:var(--text);border:1px solid var(--surface-border);border-radius:10px;padding:8px 12px;">
+            <option value="all">All Time</option>
+            <option value="30">Last 30 Days</option>
+            <option value="7">Last 7 Days</option>
+          </select>
+          <button id="export-csv" type="button" class="btn btn-sm btn-primary">Export CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="pricing-grid" id="stats-grid">
+      <div class="card">
+        <div class="muted small">Total Events</div>
+        <div class="price" id="stat-total">0</div>
+      </div>
+      <div class="card">
+        <div class="muted small">Explicit AI Referrals</div>
+        <div class="price" id="stat-ai" style="color:var(--good);">0</div>
+      </div>
+      <div class="card">
+        <div class="muted small">Possible Dark AI Visits</div>
+        <div class="price" id="stat-dark" style="color:var(--accent-2);">0</div>
+      </div>
+      <div class="card">
+        <div class="muted small">Dark AI Ratio</div>
+        <div class="price" id="stat-ratio" style="color:var(--warn);">0%</div>
+      </div>
+    </div>
+
+    <div class="result-grid" style="margin-top:18px;">
+      <div class="card">
+        <h3>By AI Engine (SVG Chart)</h3>
+        <div id="engines-chart"><p class="muted small">No events recorded yet.</p></div>
+      </div>
+      <div class="card">
+        <h3>Top Landing Paths</h3>
+        <div id="paths-list" class="checks-list"><p class="muted small">No events recorded yet.</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="card-head">
+        <h3 style="margin:0;">Recent Gravity Scans</h3>
+        <span class="muted small" id="stat-scans-label">0 scans</span>
+      </div>
+      <div id="scans-list" class="fixes-list"><p class="muted small">No scans recorded yet.</p></div>
+    </div>
+  </main>
+
+  <footer class="footer container">
+    <p class="muted small">AI Traffic Gravity &bull; Backed by <code>data/store.json</code> locally (swap to MySQL using <code>sql/schema.sql</code>)</p>
+  </footer>
+
+  <script>
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    let lastData = null;
+
+    function filterScansByDays(scans, rangeVal) {
+      if (rangeVal === 'all') return scans;
+      const days = Number(rangeVal);
+      if (!Number.isFinite(days)) return scans;
+      const cutoff = Date.now() - days * 86400_000;
+      return scans.filter((s) => new Date(s.scannedAt).getTime() >= cutoff);
+    }
+
+    function renderEngineSvg(engines) {
+      const entries = Object.entries(engines || {}).sort((a, b) => b[1] - a[1]);
+      const chartEl = document.getElementById('engines-chart');
+      if (!entries.length) {
+        chartEl.innerHTML = '<p class="muted small">No events recorded yet.</p>';
+        return;
+      }
+      const max = Math.max(...entries.map(([, c]) => c), 1);
+      const rowH = 30;
+      const height = entries.length * rowH + 10;
+      const bars = entries.map(([name, count], i) => {
+        const y = i * rowH + 6;
+        const w = Math.max(4, Math.round((count / max) * 210));
+        return `
+          <text x="0" y="${y + 14}" fill="#cbd5e1" font-size="12" font-family="ui-monospace,monospace">${esc(name)}</text>
+          <rect x="115" y="${y + 3}" width="210" height="14" rx="4" fill="rgba(148,163,184,0.16)"></rect>
+          <rect x="115" y="${y + 3}" width="${w}" height="14" rx="4" fill="#6366f1"></rect>
+          <text x="335" y="${y + 14}" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">${count}</text>
+        `;
+      }).join('');
+
+      chartEl.innerHTML = `<svg viewBox="0 0 380 ${height}" width="100%" role="img" aria-label="AI Engine Breakdown">${bars}</svg>`;
+    }
+
+    function render() {
+      if (!lastData) return;
+      const rangeVal = document.getElementById('range-filter').value;
+      const { totalEvents, aiReferrals, possibleDarkAi } = lastData.totals;
+      const ratio = totalEvents > 0 ? Math.round((possibleDarkAi / totalEvents) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = totalEvents;
+      document.getElementById('stat-ai').textContent = aiReferrals;
+      document.getElementById('stat-dark').textContent = possibleDarkAi;
+      document.getElementById('stat-ratio').textContent = `${ratio}%`;
+
+      renderEngineSvg(lastData.engines);
+
+      const paths = lastData.topPaths || [];
+      const pathsEl = document.getElementById('paths-list');
+      if (paths.length) {
+        const max = paths[0].count || 1;
+        pathsEl.innerHTML = paths.map((p) => `
+          <div class="check-row">
+            <div class="check-top"><span><code>${esc(p.path)}</code></span><span class="muted">${p.count}</span></div>
+            <div class="bar"><div class="bar-fill" style="width:${Math.round((p.count / max) * 100)}%"></div></div>
+          </div>
+        `).join('');
+      }
+
+      const scans = filterScansByDays(lastData.recentScans || [], rangeVal);
+      document.getElementById('stat-scans-label').textContent = `${scans.length} scan${scans.length === 1 ? '' : 's'}`;
+      const scansEl = document.getElementById('scans-list');
+      if (scans.length) {
+        scansEl.innerHTML = scans.map((s) => `
+          <div class="fix-item ${s.score >= 80 ? 'low' : s.score >= 60 ? '' : 'high'}">
+            <strong>${esc(s.hostname)}</strong> &mdash; ${s.score}/100 (Grade ${esc(s.grade)})
+            <div class="muted small">${esc(s.url)} &bull; ${esc(s.scannedAt)}</div>
+          </div>
+        `).join('');
+      } else {
+        scansEl.innerHTML = '<p class="muted small">No scans in this date range.</p>';
+      }
+    }
+
+    document.getElementById('range-filter').addEventListener('change', render);
+
+    document.getElementById('export-csv').addEventListener('click', () => {
+      if (!lastData) return;
+      const rangeVal = document.getElementById('range-filter').value;
+      const scans = filterScansByDays(lastData.recentScans || [], rangeVal);
+      const rows = [
+        ['hostname', 'url', 'score', 'grade', 'scannedAt'].join(','),
+        ...scans.map((s) => [s.hostname, s.url, s.score, s.grade, s.scannedAt]
+          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'aitrafficgravity-scans.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    async function loadDashboard() {
+      const params = new URLSearchParams(window.location.search);
+      const siteKey = params.get('siteKey') || 'default';
+      const res = await fetch(`/api/dashboard?siteKey=${encodeURIComponent(siteKey)}`);
+      lastData = await res.json();
+      render();
+    }
+
+    loadDashboard().catch(() => {});
+  </script>
+</body>
+</html>

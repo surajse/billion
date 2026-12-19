@@ -1,0 +1,64 @@
+{
+  "project": "aitrafficgravity.com",
+  "repoLicense": "MIT",
+  "currentVersion": "v2.0.0",
+  "currentPhase": 5,
+  "currentStepId": "COMPLETE",
+  "lastUpdated": "2026-12-19",
+  "phases": [
+    {
+      "id": 1,
+      "version": "v0.1.0 - v0.2.0",
+      "name": "Foundation, MVP Scanner, Persistence & Hardening",
+      "steps": [
+        { "id": "P1-S1", "title": "Core scanner engine (robots, html-parser, llms-gen, scanner) + CLI", "status": "done" },
+        { "id": "P1-S2", "title": "Zero-dep Hostinger HTTP server + Dodo checkout & HMAC webhook verify", "status": "done" },
+        { "id": "P1-S3", "title": "Dark-mode web scanner UI + gravity-track.js cookie-free snippet", "status": "done" },
+        { "id": "P1-S4", "title": "Hostinger MySQL schema + JSON store + webhook idempotency + /dashboard.html", "status": "done" },
+        { "id": "P1-S5", "title": "SEO/GEO dogfooding (robots.txt, sitemap.xml, llms.txt, JSON-LD)", "status": "done" },
+        { "id": "P1-S6", "title": "DNS-rebinding SSRF guard + JSON-LD generator + License Key API + SVG badge", "status": "done" }
+      ]
+    },
+    {
+      "id": 2,
+      "version": "v0.3.0",
+      "name": "Multi-Site Dashboard, Auth & MySQL/Supabase Adapter",
+      "steps": [
+        { "id": "P2-S1", "title": "Add pluggable DB interface supporting JSON default & env-switched MySQL/Supabase", "status": "done", "completedNote": "Added adapters/mysql.mjs, adapters/supabase.mjs, STORAGE_DRIVER switch, and unit test." },
+        { "id": "P2-S2", "title": "Add public site_key generation & tenant isolation for /api/collect & /api/dashboard", "status": "done", "completedNote": "Added registerSite() 24-char site_key, POST /api/sites, scoped GET /api/dashboard?siteKey=, and isolation test." },
+        { "id": "P2-S3", "title": "Upgrade /dashboard.html with date-range filter, dark-AI ratio chart & CSV export", "status": "done", "completedNote": "Added Dark AI Ratio % card, inline SVG AI engine bar chart, 7d/30d/all filter, siteKey query support, and CSV export." },
+        { "id": "P2-S4", "title": "Add lightweight magic-link / session auth middleware (zero bloat)", "status": "done", "completedNote": "Added src/server/auth.mjs with HMAC-SHA256 stateless session cookies, fail-closed checks, and unit tests." }
+      ]
+    },
+    {
+      "id": 3,
+      "version": "v0.4.0",
+      "name": "Dodo Payments Live MRR & Usage-Based Credits",
+      "steps": [
+        { "id": "P3-S1", "title": "Wire Dodo webhook events (subscription.active/cancelled/renewed) to user plan state", "status": "done", "completedNote": "Added upsertUserPlanFromWebhook() and getUserByEmail() in store.mjs, wired into verified POST /api/webhooks/dodo, and added lifecycle test." },
+        { "id": "P3-S2", "title": "Add usage credit metering per deep scan & Dodo usage event reporter", "status": "done", "completedNote": "Added consumeCredits() in store.mjs, reportDodoUsageEvent() in dodo.mjs, and credit exhaustion unit test." },
+        { "id": "P3-S3", "title": "Build /account.html showing plan status, credits remaining & license key copy", "status": "done", "completedNote": "Created public/account.html with Dodo checkout triggers, site_key generator form, and custom snippet copy box." }
+      ]
+    },
+    {
+      "id": 4,
+      "version": "v0.5.0",
+      "name": "Distribution, GitHub Action PR Bot & Content Engine",
+      "steps": [
+        { "id": "P4-S1", "title": "Package GitHub Action (action.yml) posting AI Gravity score comments on PRs", "status": "done", "completedNote": "Added composite action.yml with url/min-score inputs, outputs, and $GITHUB_STEP_SUMMARY Markdown table." },
+        { "id": "P4-S2", "title": "Add /blog static markdown renderer with pre-built SEO pillar posts", "status": "done", "completedNote": "Added public/blog/index.html + 3 SEO/GEO articles with canonical URLs and Article JSON-LD; updated sitemap.xml." },
+        { "id": "P4-S3", "title": "Add npm publish prep + README badge showcase + interactive benchmark script", "status": "done", "completedNote": "Added scripts/benchmark-list.mjs (concurrency=2) and package.json files whitelist for clean npm publish." }
+      ]
+    },
+    {
+      "id": 5,
+      "version": "v1.0.0 - v2.0.0",
+      "name": "Agentic Web Expansion (MCP Generator & Smart Bot Router)",
+      "steps": [
+        { "id": "P5-S1", "title": "Add /api/markdown-mirror generator for clean LLM-friendly page summaries", "status": "done", "completedNote": "Added generateMarkdownMirror() in llms-gen.mjs, CLI mirror command, and unit test." },
+        { "id": "P5-S2", "title": "Generate starter read-only MCP docs server config from any scanned site", "status": "done", "completedNote": "Added CLI `mcp-init <url>` generating a valid read-only MCP manifest JSON." },
+        { "id": "P5-S3", "title": "Add Cloudflare Worker template for Allow / Markdown / HTTP 402 bot routing", "status": "done", "completedNote": "Added templates/cloudflare-worker-bot-router.js (MIT example), syntax-checked, all 17/17 tests green." }
+      ]
+    }
+  ]
+}

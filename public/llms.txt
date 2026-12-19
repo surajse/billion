@@ -1,0 +1,19 @@
+# AI Traffic Gravity
+
+> Open-source AI traffic readiness scanner, /llms.txt generator, and dark AI referral attribution engine for the agentic web.
+
+AI Traffic Gravity helps developers, startups, and publishers measure whether AI answer engines (ChatGPT, Perplexity, Claude, Gemini) can crawl, understand, and cite their site—and track incoming explicit and stripped-referrer (dark AI) visits.
+
+## Key Pages
+- [Live Scanner](https://aitrafficgravity.com/): Paste any public URL for a 0-100 Gravity Score, AI bot access matrix, prioritized fixes, and downloadable /llms.txt.
+- [Attribution Dashboard](https://aitrafficgravity.com/dashboard.html): View explicit AI referrals, likely dark AI visits, top landing paths, and scan history.
+- [Pricing](https://aitrafficgravity.com/#pricing): MIT Open Source ($0), Pro Cloud ($29/mo), and Agency / White-Label ($149/mo) powered by Dodo Payments.
+
+## Developer Tools
+- CLI Scanner: `node src/cli.mjs scan https://example.com`
+- llms.txt Generator: `node src/cli.mjs init https://example.com --out ./public/llms.txt`
+- Attribution Snippet: `https://aitrafficgravity.com/gravity-track.js`
+
+## Optional
+- [Sitemap](https://aitrafficgravity.com/sitemap.xml): XML sitemap.
+- [Robots Policy](https://aitrafficgravity.com/robots.txt): AI crawler access rules.

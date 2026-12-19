@@ -1,0 +1,56 @@
+name: 'AI Traffic Gravity Check'
+description: 'Audit AI crawler access, llms.txt readiness, JSON-LD schema, and SSR content density in CI.'
+branding:
+  icon: 'activity'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Public URL to scan (e.g., https://example.com)'
+    required: true
+  min-score:
+    description: 'Minimum AI Traffic Gravity score (0-100) required to pass CI'
+    required: false
+    default: '65'
+
+outputs:
+  score:
+    description: 'AI Traffic Gravity score (0-100)'
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: 'Letter grade (A-F)'
+    value: ${{ steps.scan.outputs.grade }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Run AI Traffic Gravity scan
+      id: scan
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+        MIN_SCORE: ${{ inputs.min-score }}
+      run: |
+        node "${{ github.action_path }}/src/cli.mjs" scan "$TARGET_URL" --json > gravity-report.json
+        SCORE=$(node -e "const r=require('./gravity-report.json'); console.log(r.score)")
+        GRADE=$(node -e "const r=require('./gravity-report.json'); console.log(r.grade)")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        {
+          echo "### AI Traffic Gravity Report — $TARGET_URL"
+          echo ""
+          echo "**Score:** \`$SCORE/100\` (**Grade $GRADE**)"
+          echo ""
+          echo "| Check | Score | Detail |"
+          echo "| :--- | :---: | :--- |"
+          node -e "const r=require('./gravity-report.json'); for (const c of r.checks) console.log('| ' + c.label + ' | ' + c.score + '/' + c.max + ' | ' + c.detail + ' |');"
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$SCORE" -lt "$MIN_SCORE" ]; then
+          echo "::error::AI Traffic Gravity score ($SCORE) is below min-score ($MIN_SCORE)."
+          exit 1
+        fi

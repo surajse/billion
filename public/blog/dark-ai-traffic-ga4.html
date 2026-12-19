@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why AI Traffic Is Invisible in GA4 (And How to Fix It) — AI Traffic Gravity</title>
+  <meta name="description" content="Learn why stripped referrers hide ChatGPT, Perplexity, and Claude visits inside Direct traffic in GA4—and how to measure dark AI referrals." />
+  <link rel="canonical" href="https://aitrafficgravity.com/blog/dark-ai-traffic-ga4.html" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"Why AI Traffic Is Invisible in GA4 (And How to Fix It)","author":{"@type":"Organization","name":"AI Traffic Gravity"},"publisher":{"@type":"Organization","name":"AI Traffic Gravity"},"url":"https://aitrafficgravity.com/blog/dark-ai-traffic-ga4.html"}
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav container">
+    <a class="brand" href="/"><span class="brand-dot"></span><span>aitrafficgravity<span class="muted">.com</span></span></a>
+    <nav class="nav-links"><a href="/">Scanner</a><a href="/blog/">Blog</a><a href="/dashboard.html">Dashboard</a></nav>
+  </header>
+  <main class="container" style="max-width:760px;">
+    <article class="card" style="margin-top:24px;">
+      <h1>Why AI Traffic Is Invisible in GA4 (And How to Fix It)</h1>
+      <p class="muted">When users click links inside mobile AI chat apps, desktop webviews, or copy-paste URLs into a browser bar, the HTTP <code>Referer</code> header is dropped. GA4 dumps those high-intent visitors straight into <code>Direct / (none)</code>.</p>
+      <h2>3 Fixes You Can Ship Today</h2>
+      <ol>
+        <li><strong>Unblock citation bots</strong> in <code>robots.txt</code> (<code>OAI-SearchBot</code>, <code>ClaudeBot</code>, <code>PerplexityBot</code>).</li>
+        <li><strong>Publish <code>/llms.txt</code></strong> at your domain root so agents get clean structured summaries and canonical links.</li>
+        <li><strong>Track explicit + possible dark AI visits</strong> with a lightweight cookie-free beacon like <code>gravity-track.js</code>.</li>
+      </ol>
+      <p><a class="btn btn-primary" href="/">Run a Free Gravity Scan &rarr;</a></p>
+    </article>
+  </main>
+</body>
+</html>

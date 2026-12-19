@@ -1,0 +1,39 @@
+{
+  "name": "aitrafficgravity",
+  "version": "0.1.0",
+  "description": "Open-source AI Traffic Gravity scanner, llms.txt generator, dark AI attribution snippet, and Hostinger-ready SaaS starter for aitrafficgravity.com",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://aitrafficgravity.com",
+  "bin": {
+    "aitrafficgravity": "./src/cli.mjs"
+  },
+  "files": [
+    "src/",
+    "public/",
+    "sql/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/server/index.mjs",
+    "dev": "node --watch src/server/index.mjs",
+    "scan": "node src/cli.mjs scan",
+    "init-llms": "node src/cli.mjs init",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "geo",
+    "aeo",
+    "ai-search",
+    "llms-txt",
+    "ai-traffic",
+    "attribution",
+    "dodo-payments",
+    "open-source"
+  ]
+}

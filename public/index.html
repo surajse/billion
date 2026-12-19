@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Traffic Gravity — Open-Source GEO Scanner, llms.txt Generator &amp; Dark AI Attribution</title>
+  <meta name="description" content="Audit AI crawler access (ChatGPT, Claude, Perplexity), generate /llms.txt, and measure dark AI referral traffic. Free MIT CLI + Cloud SaaS." />
+  <link rel="canonical" href="https://aitrafficgravity.com/" />
+  <meta property="og:title" content="AI Traffic Gravity — Pull More High-Intent AI Traffic" />
+  <meta property="og:description" content="Open-source GEO scanner, /llms.txt generator, and dark AI referral attribution engine." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aitrafficgravity.com/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI Traffic Gravity",
+    "url": "https://aitrafficgravity.com",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "description": "Open-source AI traffic readiness scanner, llms.txt generator, and dark AI referral attribution engine.",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Open Source (MIT)" },
+      { "@type": "Offer", "price": "29", "priceCurrency": "USD", "name": "Pro Cloud" },
+      { "@type": "Offer", "price": "149", "priceCurrency": "USD", "name": "Agency / White-Label" }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav container">
+    <a class="brand" href="/">
+      <span class="brand-dot"></span>
+      <span>aitrafficgravity<span class="muted">.com</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#scanner">Scanner</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/account.html">Account</a>
+      <a href="#attribution">Attribution</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn btn-sm btn-ghost" href="https://github.com/aitrafficgravity/gravity" target="_blank" rel="noreferrer">GitHub OSS</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="scanner">
+      <div class="badge">MIT Open Source &bull; Action + Attribution &bull; Built for AI Search</div>
+      <h1>Pull more <span class="gradient-text">AI Traffic</span> to your site.</h1>
+      <p class="subtitle">
+        Audit AI crawler access, generate a ready-to-drop <code>/llms.txt</code>, catch missing JSON-LD schema, and measure dark AI referrals from ChatGPT, Perplexity, Claude, and Gemini.
+      </p>
+
+      <form id="scan-form" class="scan-bar">
+        <input
+          id="url-input"
+          type="text"
+          placeholder="https://example.com"
+          aria-label="Website URL to scan"
+          required
+        />
+        <button id="scan-btn" type="submit" class="btn btn-primary">Run Gravity Scan</button>
+      </form>
+      <p class="cli-hint">
+        Or run locally: <code>node src/cli.mjs scan https://example.com</code>
+      </p>
+
+      <div id="status-msg" class="status-msg hidden" role="status"></div>
+    </section>
+
+    <section id="results" class="results hidden" aria-live="polite">
+      <div class="result-grid">
+        <div class="card score-card">
+          <div class="score-ring" id="score-ring">
+            <span id="score-value">--</span>
+            <small id="score-grade">-</small>
+          </div>
+          <div>
+            <h2 id="result-host">site.com</h2>
+            <p class="muted" id="result-meta">Scanned just now</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Score Breakdown</h3>
+          <div id="checks-list" class="checks-list"></div>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="card">
+          <h3>AI Crawler Access (<code>robots.txt</code>)</h3>
+          <div id="bots-grid" class="bots-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Prioritized Fixes</h3>
+          <div id="fixes-list" class="fixes-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Generated <code>/llms.txt</code></h3>
+            <p class="muted small">Drop this file at the root of your domain so AI agents summarize and cite your site accurately.</p>
+          </div>
+          <div class="btn-row">
+            <button id="copy-llms" type="button" class="btn btn-sm btn-ghost">Copy</button>
+            <button id="download-llms" type="button" class="btn btn-sm btn-primary">Download llms.txt</button>
+          </div>
+        </div>
+        <pre id="llms-output" class="code-box"></pre>
+      </div>
+    </section>
+
+    <section class="section" id="attribution">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Track Dark AI Traffic in 1 Line</h2>
+            <p class="muted">Lightweight (~2KB), cookie-free MIT snippet that flags AI engine referrals and likely stripped-referrer visits.</p>
+          </div>
+          <button id="copy-snippet" type="button" class="btn btn-sm btn-ghost">Copy Snippet</button>
+        </div>
+        <pre id="snippet-code" class="code-box">&lt;script defer src="https://aitrafficgravity.com/gravity-track.js" data-endpoint="/api/collect"&gt;&lt;/script&gt;</pre>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="section-head">
+        <h2>Open-Core Pricing (MRR via Dodo Payments)</h2>
+        <p class="muted">Self-host the core MIT engine free forever, or upgrade to Managed Cloud for weekly automation, alerts, and white-label reports.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="card price-card">
+          <h3>Open Source</h3>
+          <div class="price">$0<span>/mo</span></div>
+          <p class="muted small">MIT Licensed on GitHub</p>
+          <ul>
+            <li>CLI scanner &amp; <code>llms.txt</code> generator</li>
+            <li>GitHub Action CI checks</li>
+            <li>Self-hostable attribution snippet</li>
+            <li>BYOK local usage</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="https://github.com/aitrafficgravity/gravity" target="_blank" rel="noreferrer">View Repo</a>
+        </article>
+
+        <article class="card price-card featured">
+          <div class="pill">Most Popular</div>
+          <h3>Pro Cloud</h3>
+          <div class="price">$29<span>/mo</span></div>
+          <p class="muted small">Global tax handled by Dodo Payments</p>
+          <ul>
+            <li>Weekly automated site &amp; competitor scans</li>
+            <li>Hosted <code>/llms.txt</code> + Markdown mirror</li>
+            <li>Dark AI referral dashboard &amp; alerts</li>
+            <li>500 multi-LLM citation checks/mo</li>
+          </ul>
+          <button class="btn btn-primary btn-block checkout-btn" data-plan="pro">Upgrade to Pro</button>
+        </article>
+
+        <article class="card price-card">
+          <h3>Agency / White-Label</h3>
+          <div class="price">$149<span>/mo</span></div>
+          <p class="muted small">Includes Dodo License Key</p>
+          <ul>
+            <li>Up to 25 client domains</li>
+            <li>White-label PDF &amp; shareable audit links</li>
+            <li>Auto-expire synced license keys</li>
+            <li>Priority support &amp; API access</li>
+          </ul>
+          <button class="btn btn-ghost btn-block checkout-btn" data-plan="agency">Start Agency Plan</button>
+        </article>
+      </div>
+      <div id="checkout-msg" class="status-msg hidden" role="status"></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p class="muted small">AI Traffic Gravity (<code>aitrafficgravity.com</code>) &bull; MIT Open Source &bull; Built for Hostinger Business + Dodo Payments</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
